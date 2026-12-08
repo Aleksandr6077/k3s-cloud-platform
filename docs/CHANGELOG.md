@@ -503,6 +503,11 @@ https://gitverse.ru/swtr/rest/api/unit/files/v1/download?fileId=c771f46d-3de0-42
 * **Branch Protection:**
   * Добавлена защита ветки master. Теперь только после PR.
 
+### Изменено
+
+* **Makefile:**
+  * дефолт `ENV=dev`; `prod` — только через `up` с планом и `y`; `apply/recreate` для `prod` запрещены до команд; `state lock` всегда включён (`-lock=false` только у `apply-unlocked dev`); убран дубль `apply`:, дополнен `.PHONY`. `Dev` не менялся.
+
 ## 🚦 Текущий статус проекта
 
 ### Проект находится в облачной инфре Yandex Cloud.
