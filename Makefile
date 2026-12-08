@@ -12,7 +12,7 @@ SA_KEY_FILE := sa_key.json
 # ==============================================================================
 # УПРАВЛЕНИЕ ОКРУЖЕНИЯМИ
 # ==============================================================================
-ENV ?= prod
+ENV ?= dev
 VAR_FILE := $(ENV).tfvars
 
 
@@ -38,7 +38,9 @@ YELLOW = \033[0;33m
 RED    = \033[0;31m
 NC     = \033[0m # No Color
 
-.PHONY: default init up down recreate help vault-encrypt vault-decrypt vault-edit ansible-check ansible-test ansible-deploy
+.PHONY: default init up down recreate help vault-encrypt vault-decrypt vault-edit ansible-check ansible-test ansible-deploy \
+        plan workspace-setup down-safe apply apply-unlocked unlock list bastion-taint bastion-recreate init-upgrade \
+        tunnel tunnel-force tunnel-kill kubeconfig get-lockbox-ids
 
 # По умолчанию показываем справку
 default: help
@@ -93,7 +95,13 @@ workspace-setup:
 
 up: workspace-setup
 	@echo "$(CYAN)====> Развертывание инфраструктуры [Окружение: $(ENV)]... <====$(NC)"
+ifeq ($(ENV),prod)
+	@cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu plan -var-file=$(VAR_FILE)
+	@echo "PROD-план выше. Применить? [y/N]"; read ans; [ "$$ans" = "y" ]
+	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu apply -var-file=$(VAR_FILE) -parallelism=1
+else
 	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu apply -var-file=$(VAR_FILE) -parallelism=1 -auto-approve
+endif
 	@echo "$(GREEN)====> Инициализация успешно завершена! Для деплоя make ansible-deploy ENV=dev либо prod  <====$(NC)"
 
 plan: workspace-setup
@@ -102,6 +110,24 @@ plan: workspace-setup
 down: workspace-setup
 	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu destroy -var-file=$(VAR_FILE) -auto-approve
 
+apply: workspace-setup
+	@echo "$(CYAN)Делаем apply...(lock true, $(VAR_FILE))$(NC)"
+ifeq ($(ENV),prod)
+	@echo "$(RED)apply для prod запрещён: план обязателен (make up ENV=prod)$(NC)"; exit 1
+endif
+	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu apply -var-file=$(VAR_FILE) -parallelism=1
+
+apply-unlocked: workspace-setup
+ifeq ($(ENV),prod)
+	@echo "$(RED)apply-unlocked для prod запрещён$(NC)"; exit 1
+endif
+	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu apply -var-file=$(VAR_FILE) -parallelism=1 -lock=false
+
+recreate:
+ifeq ($(ENV),prod)
+	@echo "$(RED)recreate для prod запрещён: down-safe + up с планом$(NC)"; exit 1
+endif
+	$(MAKE) down && $(MAKE) up
 
 ## init-upgrade: Обновление лок-файла провайдеров (добавление новых провайдеров)
 init-upgrade:
@@ -136,18 +162,10 @@ down-safe: workspace-setup
 		-exclude="yandex_lockbox_secret.loki_s3" \
 		-exclude="yandex_lockbox_secret_version.loki_s3_v1"
 
-## recreate: Быстрое и безопасное пересоздание инфраструктуры (down + up)
-recreate:
-	$(MAKE) down && $(MAKE) up
-
 ## help: Показать справку по командам
 help:
 	@echo "$(CYAN)Доступные команды:$(NC)"
 	@awk '/^[a-zA-===]/ {config=0} /^##/ {comment=$$0; config=1} /^[a-zA-Z_-]+:/ {if(config) {print "  $(GREEN)" $$1 "$(NC) " substr(comment, 4)}}' $(MAKEFILE_LIST) | column -t -s ':'
-
-apply:
-	@echo "$(RED)Делеаем apply...(lock false)$(NC)"
-	cd $(TOFU_DIR) && TF_VAR_yc_token=$$(yc iam create-token) tofu apply -lock=false
 
 ## tunnel-kill: Убить SSH-туннель
 tunnel-kill:
