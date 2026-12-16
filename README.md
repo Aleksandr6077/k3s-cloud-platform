@@ -2,7 +2,7 @@
 
 Проектирование, автоматизация развертывания (IaC OpenTofu/Ansible) и обеспечение высокой доступности распределенного кластера K3s в облачной инфраструктуре Yandex Cloud с интегрированным стеком мониторинга и логирования.
 
-[![Changelog](https://img.shields.io/badge/View-blue?label=Changelog)](./CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/View-blue?label=Changelog)](./docs/CHANGELOG.md)
 [![License](https://img.shields.io/badge/Apache-2.0-green?label=License)](./LICENSE)
 [![SLO](https://img.shields.io/badge/View-orange?label=SLO)](./docs/slo.md)
 [![Failure Modes](https://img.shields.io/badge/View-red?label=Failure%20Modes)](./docs/failure-modes.md)
