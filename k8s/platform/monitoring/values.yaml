@@ -64,26 +64,34 @@ alertmanager:
     receivers:
       - name: "null"
 
-  alertmanagerConfig:
-    enabled: true
-    route:
-      receiver: telegram
-      groupBy: ["alertname", "namespace"]
-      groupWait: 10s
-      groupInterval: 5m
-      repeatInterval: 3h
-      continue: false
-    receivers:
-      - name: telegram
-        telegramConfigs:
-          - sendResolved: true
-            parseMode: HTML
-            botToken:
-              name: alertmanager-telegram
-              key: bot_token
-            chatID:
-              name: alertmanager-telegram
-              key: chat_id
+# ==============================================================================
+# Extra Manifests (AlertmanagerConfig CRD для безопасной подстановки секретов)
+# ==============================================================================
+extraManifests:
+  - apiVersion: monitoring.coreos.com/v1alpha1
+    kind: AlertmanagerConfig
+    metadata:
+      name: telegram-alerts
+      namespace: monitoring
+    spec:
+      route:
+        receiver: telegram
+        groupBy: ["alertname", "namespace"]
+        groupWait: 10s
+        groupInterval: 5m
+        repeatInterval: 3h
+        continue: false
+      receivers:
+        - name: telegram
+          telegramConfigs:
+            - sendResolved: true
+              parseMode: HTML
+              botToken:
+                name: alertmanager-telegram
+                key: bot_token
+              chatID:
+                name: alertmanager-telegram
+                key: chat_id
 
 
 # ==============================================================================
