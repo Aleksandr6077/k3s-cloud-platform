@@ -508,6 +508,16 @@ https://gitverse.ru/swtr/rest/api/unit/files/v1/download?fileId=c771f46d-3de0-42
 * **Makefile:**
   * дефолт `ENV=dev`; `prod` — только через `up` с планом и `y`; `apply/recreate` для `prod` запрещены до команд; `state lock` всегда включён (`-lock=false` только у `apply-unlocked dev`); убран дубль `apply`:, дополнен `.PHONY`. `Dev` не менялся.
 
+
+## ✅ 5. Changelog: Этап 19
+
+### Добавлено
+
+* **Notifications**
+	 - Добавили ExternalSecret (alertmanager-telegram), который забирает telegram_bot_token и telegram_chat_id из Yandex Lockbox и синхронизирует их в Kubernetes.
+   - Провели сквозной тест и локализовали реальную причину тишины в Telegram:
+	 - Подтвердили, что цепочка Lockbox -> ESO -> Prometheus Operator -> Alertmanager -> SendMessage отрабатывает штатно, а единственный блокер — сетевая блокировка прямого доступа к api.telegram.org из российских дата-центров Yandex Cloud (connection timed out).
+
 ## 🚦 Текущий статус проекта
 
 ### Проект находится в облачной инфре Yandex Cloud.
@@ -515,5 +525,5 @@ https://gitverse.ru/swtr/rest/api/unit/files/v1/download?fileId=c771f46d-3de0-42
  - Скелет GitOps-пайплайна готов к использованию
  - Реализован паттерн `App of Apps`: ArgoCD управляет дочерними приложениями (ESO, Loki, Monitoring, Longhorn) из корневого манифеста. Идёт отладка интеграции с Yandex Lockbox.
  - Реализована `GitOps-петля`: ArgoCD отслеживает состояние всех манифестов (App of Apps), включая Nginx, мониторинг и логирование.
- - Идёт финальная отладка Loki и Grafana на dev-стенде.
+ - Идёт финальная отладка Loki и Grafana \ Alertmanager на dev-стенде.
  - Затем запланированна реализация environments/ dev и prod окружений
