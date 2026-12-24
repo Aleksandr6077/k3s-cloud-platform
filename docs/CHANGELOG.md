@@ -526,4 +526,4 @@ https://gitverse.ru/swtr/rest/api/unit/files/v1/download?fileId=c771f46d-3de0-42
  - Реализован паттерн `App of Apps`: ArgoCD управляет дочерними приложениями (ESO, Loki, Monitoring, Longhorn) из корневого манифеста. Идёт отладка интеграции с Yandex Lockbox.
  - Реализована `GitOps-петля`: ArgoCD отслеживает состояние всех манифестов (App of Apps), включая Nginx, мониторинг и логирование.
  - Идёт финальная отладка Loki и Grafana \ Alertmanager на dev-стенде.
- - Затем запланированна реализация environments/ dev и prod окружений
+ - Затем запланированна реализация environments/ dev и prod окружений (например Kustomize)
